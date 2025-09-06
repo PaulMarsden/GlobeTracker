@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  applySchengen Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  // Relations
+  trips    Trip[]
+  evidence Evidence[]
+  participants TripParticipant[]
+  residencyRules ResidencyRule[]
+
+  @@map("users")
+}
+
+model Trip {
+  id            String        @id @default(cuid())
+  startDate     DateTime
+  endDate       DateTime
+  countryCode   String
+  countryName   String
+  transportMode TransportMode
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Relations
+  userId   String @map("user_id")
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evidence Evidence[]
+  participants TripParticipant[]
+
+  @@map("trips")
+  @@index([userId, createdAt])
+}
+
+model TripParticipant {
+  id        String   @id @default(cuid())
+  tripId    String   @map("trip_id")
+  userId    String   @map("user_id")
+  role      String?
+  createdAt DateTime @default(now())
+
+  // Relations
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("trip_participants")
+  @@unique([tripId, userId])
+  @@index([userId, tripId])
+  @@index([tripId])
+}
+
+model Evidence {
+  id           String         @id @default(cuid())
+  type         EvidenceType
+  source       EvidenceSource
+  storageUri   String
+  parsedData   String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  // Relations
+  userId       String         @map("user_id")
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  linkedTripId String?
+  linkedTrip   Trip?          @relation(fields: [linkedTripId], references: [id])
+
+  @@map("evidence")
+  @@index([userId, createdAt])
+}
+
+enum TransportMode {
+  PLANE
+  CAR
+  TRAIN
+  BOAT
+  OTHER
+}
+
+enum EvidenceType {
+  PHOTO
+  PDF
+  SCREENSHOT
+  EMAIL
+  OTHER
+}
+
+enum EvidenceSource {
+  MANUAL
+  SHARE_EXTENSION
+  OCR_PARSED
+}
+
+model ResidencyRule {
+  id            String   @id @default(cuid())
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  countryCode   String   // ISO-3166-1 alpha-2 (e.g., GB, AE, IT, ES)
+  ruleType      String   // 'MAX' | 'MIN'
+  windowType    String   // 'TAX_YEAR' | 'ROLLING_12M' | 'CAL_YEAR'
+  windowAnchor  String?  // e.g. '04-06' for UK tax-year start (MM-DD)
+  thresholdDays Int
+  active        Boolean  @default(true)
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId, countryCode, active])
+  @@map("residency_rules")
+}

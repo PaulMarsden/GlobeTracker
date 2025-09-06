@@ -1,42 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand: #177e5b;
+  --brand-600: #0f6a4a;
+  --brand-100: #e8f5f0;
+  --fg: #1f2937;
+  --muted: #e5e7eb;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --accent-blue: #3b82f6;
+  --accent-orange: #f59e0b;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Residency block: remove borders/outlines, keep shadows */
+#residency-block.no-borders :where(*){
+  border: 0 !important;
+  border-color: transparent !important;
+  border-style: none !important;
+  outline: 0 !important;
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+/* Tables and hr inside the block */
+#residency-block.no-borders :where(table, tr, td, th, hr){
+  border: 0 !important;
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Disable Tailwind "ring" without killing normal shadows */
+#residency-block.no-borders{
+  --tw-ring-inset: initial;
+  --tw-ring-offset-width: 0 !important;
+  --tw-ring-offset-color: transparent !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+
+/* --- Trim top logo band whitespace ---
+   The header had a fixed min-height (4rem) which forced excess vertical space.
+   Let the header height be driven by its padding (py-1 / md:py-2) instead. */
+header {
+  min-height: 0 !important;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* GlobeTracker logo: fixed header size regardless of global img/typography rules */
+.brand-logo img{
+  height: 270px !important;     /* reduced by another quarter from 360px */
+  max-height: 270px !important;
+  width: auto !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  display: block !important;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
+
+
